@@ -72,18 +72,17 @@ def inject_styles() -> None:
             color: #1C1917;
         }
 
-        /* Hilangkan toolbar Deploy & petunjuk "Press Enter to submit form" yang menimpa input */
-        [data-testid="stToolbar"],
+        /* Sembunyikan hanya tombol Deploy & petunjuk form, biarkan tombol buka/tutup sidebar tetap muncul */
+        [data-testid="stAppDeployButton"],
         [data-testid="InputInstructions"] {
             display: none !important;
         }
         [data-testid="stHeader"] {
             background: transparent;
-            height: 2.5rem;
         }
 
         .block-container {
-            padding-top: 2.2rem;
+            padding-top: 3.2rem;
             padding-bottom: 3rem;
             max-width: 1180px;
         }
@@ -132,7 +131,7 @@ def inject_styles() -> None:
             color: #78716C;
             margin: 0.25rem 0 0.5rem 0;
         }
-        [data-testid="stSidebar"] button {
+        [data-testid="stSidebarUserContent"] button {
             display: flex;
             justify-content: flex-start !important;
             text-align: left;
@@ -143,22 +142,22 @@ def inject_styles() -> None:
             box-shadow: none;
             margin-bottom: 0.15rem;
         }
-        [data-testid="stSidebar"] button > div,
-        [data-testid="stSidebar"] button p {
+        [data-testid="stSidebarUserContent"] button > div,
+        [data-testid="stSidebarUserContent"] button p {
             width: 100%;
             text-align: left;
         }
-        [data-testid="stSidebar"] button[kind="secondary"] {
+        [data-testid="stSidebarUserContent"] button[kind="secondary"] {
             background-color: transparent;
             border: 1px solid transparent;
             color: #44403C;
         }
-        [data-testid="stSidebar"] button[kind="secondary"]:hover {
+        [data-testid="stSidebarUserContent"] button[kind="secondary"]:hover {
             background-color: #E7E2D8;
             color: #1C1917;
             border-color: #DDD6C9;
         }
-        [data-testid="stSidebar"] button[kind="primary"] {
+        [data-testid="stSidebarUserContent"] button[kind="primary"] {
             background-color: #1C1917;
             border: 1px solid #1C1917;
             color: #FFFFFF;

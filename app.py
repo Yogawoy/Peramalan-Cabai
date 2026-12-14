@@ -11,9 +11,9 @@ import streamlit as st
 
 st.set_page_config(
     page_title="SiPeramalan Cabai — Random Forest",
-    page_icon="🌶️",
+    page_icon=":material/monitoring:",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="auto",
 )
 
 MODEL_PATH = Path(__file__).parent / "model_rf_cabai.joblib"
@@ -48,8 +48,8 @@ COMMODITY_LABELS = {
 }
 
 COMMODITY_COLORS = {
-    "Cabai Merah": "#C83E2B",
-    "Cabai Rawit": "#D97706",
+    "Cabai Merah": "#BF303B",
+    "Cabai Rawit": "#6B7E77",
 }
 
 NAV_ITEMS = [
@@ -61,288 +61,10 @@ NAV_ITEMS = [
 
 
 def inject_styles() -> None:
-    """Menerapkan sidebar nav web tanpa radio opsi, cegah overlap header, dan rapikan KPI."""
-    st.markdown(
-        """
-        <style>
-        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+    """Memuat gaya antarmuka Streamlit dari satu stylesheet."""
+    css_path = Path(__file__).parent / "styles" / "streamlit.css"
+    st.markdown(f"<style>{css_path.read_text(encoding='utf-8')}</style>", unsafe_allow_html=True)
 
-        html, body, [class*="css"] {
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-            color: #1C1917;
-        }
-
-        /* Sembunyikan hanya tombol Deploy & petunjuk form, biarkan tombol buka/tutup sidebar tetap muncul */
-        [data-testid="stAppDeployButton"],
-        [data-testid="InputInstructions"] {
-            display: none !important;
-        }
-        [data-testid="stHeader"] {
-            background: transparent;
-        }
-
-        .block-container {
-            padding-top: 3.2rem;
-            padding-bottom: 3rem;
-            max-width: 1180px;
-        }
-
-        /* Sidebar bergaya web navbar vertikal (tanpa lingkaran radio opsi) */
-        [data-testid="stSidebar"] {
-            border-right: 1px solid #E6E1D8;
-        }
-        [data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
-            padding-top: 1.5rem;
-        }
-        .nav-brand {
-            display: flex;
-            align-items: center;
-            gap: 0.65rem;
-            margin-bottom: 1.1rem;
-        }
-        .nav-logo {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 34px;
-            height: 34px;
-            border-radius: 8px;
-            background-color: #C83E2B;
-            color: #FFFFFF;
-            font-size: 1.05rem;
-            flex-shrink: 0;
-        }
-        .nav-title {
-            font-size: 1rem;
-            font-weight: 700;
-            color: #1C1917;
-            line-height: 1.15;
-        }
-        .nav-sub {
-            font-size: 0.74rem;
-            color: #78716C;
-            line-height: 1.25;
-        }
-        .nav-section-label {
-            font-size: 0.7rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: #78716C;
-            margin: 0.25rem 0 0.5rem 0;
-        }
-        [data-testid="stSidebarUserContent"] button {
-            display: flex;
-            justify-content: flex-start !important;
-            text-align: left;
-            border-radius: 8px;
-            padding: 0.55rem 0.85rem;
-            font-size: 0.88rem;
-            font-weight: 600;
-            box-shadow: none;
-            margin-bottom: 0.15rem;
-        }
-        [data-testid="stSidebarUserContent"] button > div,
-        [data-testid="stSidebarUserContent"] button p {
-            width: 100%;
-            text-align: left;
-        }
-        [data-testid="stSidebarUserContent"] button[kind="secondary"] {
-            background-color: transparent;
-            border: 1px solid transparent;
-            color: #44403C;
-        }
-        [data-testid="stSidebarUserContent"] button[kind="secondary"]:hover {
-            background-color: #E7E2D8;
-            color: #1C1917;
-            border-color: #DDD6C9;
-        }
-        [data-testid="stSidebarUserContent"] button[kind="primary"] {
-            background-color: #1C1917;
-            border: 1px solid #1C1917;
-            color: #FFFFFF;
-        }
-        .sidebar-badge {
-            background-color: #FFFFFF;
-            border: 1px solid #E6E1D8;
-            border-radius: 10px;
-            padding: 0.85rem 1rem;
-            font-size: 0.82rem;
-            line-height: 1.65;
-            color: #292524;
-        }
-        .sidebar-badge-title {
-            font-size: 0.72rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: #78716C;
-            margin-bottom: 0.35rem;
-        }
-        .status-dot {
-            display: inline-block;
-            width: 7px;
-            height: 7px;
-            border-radius: 999px;
-            background-color: #16A34A;
-            margin-right: 0.35rem;
-        }
-
-        /* Header halaman */
-        .page-header {
-            padding-bottom: 1rem;
-            margin-bottom: 1.25rem;
-            border-bottom: 1px solid #E6E1D8;
-        }
-        .page-kicker {
-            font-size: 0.74rem;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: #C83E2B;
-            margin-bottom: 0.3rem;
-        }
-        .page-title {
-            font-size: 1.75rem;
-            font-weight: 700;
-            letter-spacing: -0.02em;
-            color: #1C1917;
-            margin: 0;
-            line-height: 1.2;
-        }
-        .page-subtitle {
-            font-size: 0.93rem;
-            color: #57534E;
-            margin-top: 0.4rem;
-            margin-bottom: 0;
-            line-height: 1.5;
-        }
-
-        /* Kartu KPI custom agar teks tidak terpotong & tanpa panah palsu */
-        .kpi-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-            gap: 0.9rem;
-            margin-bottom: 1rem;
-        }
-        .kpi-card {
-            background-color: #FFFFFF;
-            border: 1px solid #E6E1D8;
-            border-radius: 10px;
-            padding: 1rem 1.15rem;
-        }
-        .kpi-label {
-            font-size: 0.76rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            color: #78716C;
-            margin-bottom: 0.35rem;
-        }
-        .kpi-value {
-            font-family: 'JetBrains Mono', monospace;
-            font-variant-numeric: tabular-nums;
-            font-size: 1.45rem;
-            font-weight: 600;
-            color: #1C1917;
-            line-height: 1.2;
-            margin-bottom: 0.35rem;
-        }
-        .kpi-hint {
-            font-size: 0.8rem;
-            color: #57534E;
-            line-height: 1.35;
-        }
-        .kpi-hint-neg {
-            color: #B91C1C;
-            font-weight: 500;
-        }
-        .kpi-hint-pos {
-            color: #047857;
-            font-weight: 500;
-        }
-
-        /* Kotak insight & penjelasan */
-        .insight-box {
-            background-color: #F5F2EB;
-            border: 1px solid #E6E1D8;
-            border-radius: 10px;
-            padding: 0.95rem 1.15rem;
-            margin: 0.5rem 0 1.4rem 0;
-            font-size: 0.91rem;
-            line-height: 1.6;
-            color: #292524;
-        }
-
-        /* Kartu hasil prediksi utama */
-        .pred-card {
-            background-color: #FFFFFF;
-            border: 1px solid #E6E1D8;
-            border-left: 5px solid #C83E2B;
-            border-radius: 10px;
-            padding: 1.2rem 1.35rem;
-            margin-bottom: 0.9rem;
-        }
-        .pred-label {
-            font-size: 0.76rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: #78716C;
-            margin-bottom: 0.25rem;
-        }
-        .pred-value {
-            font-family: 'JetBrains Mono', monospace;
-            font-variant-numeric: tabular-nums;
-            font-size: 1.75rem;
-            font-weight: 700;
-            color: #1C1917;
-            line-height: 1.2;
-            margin: 0.15rem 0 0.55rem 0;
-            white-space: nowrap;
-        }
-        .pred-unit {
-            font-size: 0.95rem;
-            font-weight: 500;
-            color: #78716C;
-        }
-        .pred-pill {
-            display: inline-block;
-            font-size: 0.8rem;
-            font-weight: 600;
-            padding: 0.25rem 0.65rem;
-            border-radius: 6px;
-            font-variant-numeric: tabular-nums;
-        }
-        .pill-up {
-            background-color: #FEF2F2;
-            color: #B91C1C;
-            border: 1px solid #FECACA;
-        }
-        .pill-down {
-            background-color: #ECFDF5;
-            color: #047857;
-            border: 1px solid #A7F3D0;
-        }
-        .pill-flat {
-            background-color: #F5F5F4;
-            color: #44403C;
-            border: 1px solid #E7E5E4;
-        }
-
-        .section-caption {
-            font-size: 0.78rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: #44403C;
-            margin-top: 0.4rem;
-            margin-bottom: 0.4rem;
-        }
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
 
 
 def render_navbar(metrics: dict, best_params: dict) -> str:
@@ -354,13 +76,13 @@ def render_navbar(metrics: dict, best_params: dict) -> str:
         st.markdown(
             """
             <div class="nav-brand">
-                <span class="nav-logo">🌶️</span>
+                <span class="nav-logo" aria-hidden="true"><svg viewBox="0 0 40 44" fill="none"><path d="M27 12c-2-5 0-8 5-9" stroke="#48705c" stroke-width="3" stroke-linecap="round"/><path d="M27 12C15 9 13 20 14 26c1 7-5 10-10 12 12 3 27-5 29-16 1-5-1-8-6-10Z" fill="#bf303b"/><path d="M25 17c-5 1-6 5-6 9" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></span>
                 <div>
-                    <div class="nav-title">SiPeramalan Cabai</div>
-                    <div class="nav-sub">Random Forest Forecasting</div>
+                    <div class="nav-title">SiPeramalan<span>Cabai</span></div>
+                    <div class="nav-sub">Analisis & peramalan harga</div>
                 </div>
             </div>
-            <div class="nav-section-label">Menu Navigasi</div>
+            <div class="nav-section-label">Menu utama</div>
             """,
             unsafe_allow_html=True,
         )
@@ -372,22 +94,25 @@ def render_navbar(metrics: dict, best_params: dict) -> str:
                 key=f"nav_{page_id}",
                 type="primary" if is_active else "secondary",
                 width="stretch",
+                icon={"dashboard": ":material/dashboard:", "predict": ":material/query_stats:", "eval": ":material/analytics:", "history": ":material/table_chart:"}[page_id],
             ):
                 st.session_state["active_page"] = page_id
                 st.rerun()
 
-        st.divider()
+        with st.container(key="sidebar_model"):
+            st.markdown(
+                f'<div class="sidebar-badge-title">Model peramalan</div>'
+                f'<div class="sidebar-model-name">Random Forest</div>'
+                f'<div class="sidebar-model-meta">{best_params.get("n_estimators", "-")} pohon · 6 fitur prediksi</div>'
+                f'<div class="sidebar-model-score"><span>MAPE uji 2023</span><strong>{format_pct(metrics["MAPE"])}</strong></div>',
+                unsafe_allow_html=True,
+            )
+            with st.expander("Tentang model"):
+                st.caption(f"Kedalaman maksimum: {best_params.get('max_depth', '-')}. "
+                           "Model menggunakan harga cabai, cuaca, inflasi, dan bulan target.")
         st.markdown(
-            f"""
-            <div class="sidebar-badge">
-                <div class="sidebar-badge-title"><span class="status-dot"></span>Spesifikasi Model</div>
-                • Metode: <strong>Random Forest</strong><br>
-                • Jumlah Pohon: <code>{best_params.get('n_estimators', '-')}</code><br>
-                • Max Depth: <code>{best_params.get('max_depth', '-')}</code><br>
-                • MAPE Uji 2023: <strong>{format_pct(metrics['MAPE'])}</strong><br>
-                • Data: Jan 2016 – Des 2023 (96 bln)
-            </div>
-            """,
+            '<div class="sidebar-footnote"><span>Dataset penelitian</span>'
+            '<strong>2016 — 2023</strong><span>96 observasi bulanan</span></div>',
             unsafe_allow_html=True,
         )
 
@@ -398,7 +123,7 @@ def render_header(kicker: str, title: str, subtitle: str) -> None:
     st.markdown(
         f"""
         <div class="page-header">
-            <div class="page-kicker">{kicker}</div>
+            <div class="page-kicker">SiPeramalan Cabai / {kicker}</div>
             <h1 class="page-title">{title}</h1>
             <p class="page-subtitle">{subtitle}</p>
         </div>
@@ -436,16 +161,18 @@ def style_plotly_chart(fig: go.Figure, is_currency: bool = True, height: int = 3
         template="plotly_white",
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="#FFFFFF",
-        font=dict(family="Plus Jakarta Sans, sans-serif", color="#1C1917", size=12),
+        hoverlabel=dict(bgcolor="#20352e", font_color="white"),
+        separators=",.",
+        font=dict(family="Plus Jakarta Sans, sans-serif", color="#465550", size=12),
         height=height,
-        margin=dict(l=16, r=16, t=44, b=16),
+        margin=dict(l=12, r=12, t=40, b=12),
         hovermode="x unified",
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0, title_text=""),
     )
-    fig.update_xaxes(showgrid=False, linecolor="#E6E1D8")
-    yaxis_cfg = dict(gridcolor="#EFECE6", zerolinecolor="#E6E1D8")
+    fig.update_xaxes(showgrid=False, showline=False, nticks=6, title_text=None)
+    yaxis_cfg = dict(gridcolor="#eef1ef", zeroline=False, nticks=5, title_text=None)
     if is_currency:
-        yaxis_cfg.update(tickprefix="Rp ", separatethousands=True)
+        yaxis_cfg.update(tickprefix="Rp ", tickformat="~s", separatethousands=True)
     fig.update_yaxes(**yaxis_cfg)
     return fig
 
@@ -522,6 +249,9 @@ if active_page == "dashboard":
         "Dashboard Harga Cabai Merah",
         "Gambaran pergerakan harga komoditas bulanan (2016–2023), faktor cuaca dan inflasi, serta tingkat akurasi model Random Forest.",
     )
+    if st.button("Buat simulasi harga", icon=":material/query_stats:", type="primary"):
+        st.session_state["active_page"] = "predict"
+        st.rerun()
 
     avg_red = float(df_raw["Red Chili Price (Rp)"].mean())
     max_idx = int(df_raw["Red Chili Price (Rp)"].idxmax())
@@ -559,19 +289,15 @@ if active_page == "dashboard":
     st.markdown(
         f"""
         <div class="insight-box">
-            <strong>Insight Cepat:</strong> Sepanjang 2016–2023, harga Cabai Merah berada di rata-rata
-            <strong>{format_rp(avg_red)}/kg</strong> dengan titik terendah
-            <strong>{format_rp(df_raw.loc[min_idx, 'Red Chili Price (Rp)'])}</strong>
-            ({df_raw.loc[min_idx, 'Month'].strftime('%b %Y')}) dan puncak tertinggi
-            <strong>{format_rp(df_raw.loc[max_idx, 'Red Chili Price (Rp)'])}</strong>
-            ({df_raw.loc[max_idx, 'Month'].strftime('%b %Y')}). Model Random Forest mencapai
-            tingkat kesalahan rata-rata <strong>{format_pct(metrics['MAPE'])}</strong> pada data uji 2023.
+            <strong>Posisi harga terakhir.</strong> Harga cabai merah Desember 2023 berada
+            <strong>{format_pct(abs(diff_last) / avg_red * 100)} {'di bawah' if diff_last < 0 else 'di atas'}</strong>
+            rata-rata historis. Seluruh angka menggunakan dataset penelitian 2016–2023.
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    st.subheader("Tren Harga Komoditas (2016 – 2023)")
+    st.subheader("Pergerakan harga cabai")
     ctrl1, ctrl2 = st.columns([3, 1])
     with ctrl1:
         pilihan_raw = st.multiselect(
@@ -603,7 +329,7 @@ if active_page == "dashboard":
                 annotation_text=f"Rata-rata Cabai Merah ({format_rp(avg_red)})",
                 annotation_position="top left",
             )
-        style_plotly_chart(fig_harga, is_currency=True, height=400)
+        style_plotly_chart(fig_harga, is_currency=True, height=330)
         st.plotly_chart(fig_harga, width="stretch")
     else:
         st.info("Pilih minimal satu komoditas untuk menampilkan grafik tren.")
@@ -615,7 +341,7 @@ if active_page == "dashboard":
             df_raw,
             x="Month",
             y="Rainfall (mm)",
-            color_discrete_sequence=["#2563EB"],
+            color_discrete_sequence=["#6B7E77"],
             labels={"Month": "Bulan", "Rainfall (mm)": "Curah Hujan (mm)"},
         )
         style_plotly_chart(fig_rain, is_currency=False, height=300)
@@ -628,7 +354,7 @@ if active_page == "dashboard":
             df_raw,
             x="Month",
             y="Inflation",
-            color_discrete_sequence=["#D97706"],
+            color_discrete_sequence=["#6B7E77"],
             labels={"Month": "Bulan", "Inflation": "Inflasi (%)"},
         )
         style_plotly_chart(fig_inf, is_currency=False, height=300)
@@ -640,8 +366,8 @@ if active_page == "dashboard":
 elif active_page == "predict":
     render_header(
         "Simulasi Peramalan",
-        "Prediksi Harga Cabai Merah Bulan Berikutnya",
-        "Masukkan kondisi komoditas dan cuaca bulan berjalan (t-1) serta bulan target (t) untuk menghasilkan estimasi harga dari 200 pohon Random Forest.",
+        "Simulasi harga cabai merah",
+        f"Masukkan kondisi komoditas dan cuaca bulan berjalan (t-1) serta bulan target (t) untuk menghasilkan estimasi harga dari {best_params['n_estimators']} pohon Random Forest.",
     )
 
     def _reset_preset_date() -> None:
@@ -669,10 +395,8 @@ elif active_page == "predict":
     next_month = (row_sel["Month"].month % 12) + 1
     next_year = row_sel["Month"].year + (1 if row_sel["Month"].month == 12 else 0)
 
-    st.caption(
-        f"Acuan aktif: **{NAMA_BULAN[row_sel['Month'].month]} {row_sel['Month'].year}** "
-        f"→ Target Prediksi: **{NAMA_BULAN[next_month]} {next_year}**"
-    )
+    st.caption(f"Data acuan: {NAMA_BULAN[row_sel['Month'].month]} {row_sel['Month'].year}. "
+               "Nilai historis mengisi form secara otomatis; sesuaikan untuk membuat skenario.")
 
     init_vals = {
         "rainfall": float(row_sel["Rainfall (mm)"]),
@@ -685,7 +409,7 @@ elif active_page == "predict":
     }
 
     with st.form("form_prediksi"):
-        st.markdown('<div class="section-caption">1. Harga Cabai Bulan Ini (t-1)</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-caption">Harga cabai bulan acuan</div>', unsafe_allow_html=True)
         p1, p2 = st.columns(2)
         with p1:
             red_chili_t1 = st.number_input(
@@ -704,8 +428,8 @@ elif active_page == "predict":
                 format="%.0f",
             )
 
-        st.markdown('<div class="section-caption">2. Faktor Cuaca, Inflasi (t-1) & Target Waktu (t)</div>', unsafe_allow_html=True)
-        w1, w2, w3, w4 = st.columns(4)
+        st.markdown('<div class="section-caption">Cuaca, inflasi, dan bulan target</div>', unsafe_allow_html=True)
+        w1, w2 = st.columns(2)
         with w1:
             rainfall_t1 = st.number_input(
                 "Curah Hujan (mm)",
@@ -721,6 +445,7 @@ elif active_page == "predict":
                 value=init_vals["rainy_days"],
                 step=1,
             )
+        w3, w4 = st.columns(2)
         with w3:
             inflation_t1 = st.number_input(
                 "Inflasi (%)",
@@ -736,7 +461,7 @@ elif active_page == "predict":
                 format_func=lambda m: f"{m} — {NAMA_BULAN[m]}",
             )
 
-        st.form_submit_button("Hitung Prediksi Harga", type="primary", width="stretch")
+        st.form_submit_button("Hitung prediksi harga", type="primary", icon=":material/query_stats:", width="stretch")
 
     input_df = build_feature_df(
         rainfall_t1,
@@ -749,6 +474,7 @@ elif active_page == "predict":
     )
 
     prediksi = float(final_model.predict(input_df)[0])
+    target_year = row_sel["Month"].year + (1 if bulan_t <= row_sel["Month"].month else 0)
     tree_preds = np.array([tree.predict(input_df.values)[0] for tree in final_model.estimators_])
     selisih = prediksi - red_chili_t1
     persen = (selisih / red_chili_t1 * 100) if red_chili_t1 > 0 else 0.0
@@ -769,7 +495,7 @@ elif active_page == "predict":
         st.markdown(
             f"""
             <div class="pred-card">
-                <div class="pred-label">Estimasi Harga Cabai Merah — Bulan {NAMA_BULAN[bulan_t]}</div>
+                <div class="pred-label">Estimasi cabai merah · {NAMA_BULAN[bulan_t]} {target_year}</div>
                 <div class="pred-value">{format_rp(prediksi)} <span class="pred-unit">/ kg</span></div>
                 <span class="pred-pill {pill_cls}">{arah_teks}</span>
             </div>
@@ -779,7 +505,7 @@ elif active_page == "predict":
         render_kpi_row(
             [
                 {
-                    "label": "Rentang Output 200 Pohon",
+                    "label": "Rentang output antar pohon",
                     "value": f"{format_rp(tree_preds.min())} – {format_rp(tree_preds.max())}",
                 },
                 {
@@ -792,7 +518,7 @@ elif active_page == "predict":
 
     with res_right:
         df_ctx = df_raw[df_raw["Month"] <= init_vals["context_end"]].tail(12).copy()
-        next_date = init_vals["context_end"] + pd.DateOffset(months=1)
+        next_date = pd.Timestamp(year=int(target_year), month=bulan_t, day=1)
 
         fig_ctx = go.Figure()
         fig_ctx.add_trace(
@@ -811,15 +537,15 @@ elif active_page == "predict":
                 y=[df_ctx["Red Chili Price (Rp)"].iloc[-1], prediksi],
                 mode="lines+markers",
                 name=f"Prediksi ({NAMA_BULAN[bulan_t]})",
-                line=dict(color="#C83E2B", width=3, dash="dot"),
-                marker=dict(size=11, color="#C83E2B", symbol="diamond"),
+                line=dict(color="#BF303B", width=3, dash="dot"),
+                marker=dict(size=11, color="#BF303B", symbol="diamond"),
             )
         )
         st.subheader("Posisi Prediksi terhadap Tren 12 Bulan Terakhir")
         style_plotly_chart(fig_ctx, is_currency=True, height=330)
         st.plotly_chart(fig_ctx, width="stretch")
 
-    with st.expander("Lihat Sebaran Output 200 Pohon Decision Tree"):
+    with st.expander("Lihat distribusi prediksi antar pohon"):
         fig_hist = px.histogram(
             x=tree_preds,
             nbins=20,
@@ -829,7 +555,7 @@ elif active_page == "predict":
         fig_hist.add_vline(
             x=prediksi,
             line_dash="dash",
-            line_color="#C83E2B",
+            line_color="#BF303B",
             annotation_text=f"Rata-rata RF: {format_rp(prediksi)}",
         )
         style_plotly_chart(fig_hist, is_currency=False, height=280)
@@ -865,7 +591,7 @@ elif active_page == "predict":
 elif active_page == "eval":
     render_header(
         "Validasi & Akurasi",
-        "Evaluasi Model Random Forest (Data Uji 2023)",
+        "Evaluasi model",
         "Perbandingan performa prediksi model terhadap harga aktual sepanjang 2023 menggunakan skema latih 2016–2022 (83 bulan) dan uji 2023 (12 bulan).",
     )
 
@@ -916,7 +642,7 @@ elif active_page == "eval":
                 y=test_results["Prediksi (Rp)"],
                 mode="lines+markers",
                 name="Prediksi Random Forest",
-                line=dict(color="#C83E2B", width=3, dash="dash"),
+                line=dict(color="#BF303B", width=3, dash="dash"),
                 marker=dict(size=7, symbol="square"),
             )
         )
@@ -937,7 +663,7 @@ elif active_page == "eval":
             x="Importance",
             y="Fitur",
             orientation="h",
-            color_discrete_sequence=["#C83E2B"],
+            color_discrete_sequence=["#BF303B"],
         )
         style_plotly_chart(fig_imp, is_currency=False, height=380)
         fig_imp.update_xaxes(title_text="Bobot Kepentingan", tickformat=".0%")
@@ -969,7 +695,7 @@ elif active_page == "eval":
 elif active_page == "history":
     render_header(
         "Basis Data",
-        "Data Historis Komoditas Cabai (2016–2023)",
+        "Data historis cabai",
         "Jelajahi seluruh catatan harga bulanan, curah hujan, hari hujan, dan inflasi yang digunakan untuk melatih model.",
     )
 

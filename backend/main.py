@@ -148,6 +148,43 @@ def overview() -> dict[str, Any]:
     }
 
 
+class BatchPredictRequest(BaseModel):
+    rows: list[PredictRequest] = Field(..., min_length=1, max_length=500)
+
+
+@app.post("/api/predict-batch")
+def predict_batch(payload: BatchPredictRequest) -> dict[str, Any]:
+    final_model = BUNDLE["model"]
+    feature_cols = BUNDLE["feature_cols"]
+
+    try:
+        records = [item.model_dump() for item in payload.rows]
+        input_df = pd.DataFrame(records)[feature_cols]
+        preds = final_model.predict(input_df)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+    results = []
+    for item, pred_raw in zip(payload.rows, preds):
+        pred = round(float(pred_raw), 0)
+        prev = round(float(item.RedChili_t1), 0)
+        diff_rp = round(pred - prev, 0)
+        diff_pct = round((diff_rp / prev * 100), 2) if prev > 0 else 0.0
+        trend = "up" if diff_pct > 3 else "down" if diff_pct < -3 else "flat"
+        results.append(
+            {
+                **item.model_dump(),
+                "targetMonthName": NAMA_BULAN[item.Bulan_t],
+                "prediction": pred,
+                "diffRp": diff_rp,
+                "diffPct": diff_pct,
+                "trend": trend,
+            }
+        )
+
+    return {"count": len(results), "results": results}
+
+
 @app.post("/api/predict")
 def predict(payload: PredictRequest) -> dict[str, Any]:
     final_model = BUNDLE["model"]

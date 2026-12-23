@@ -76,3 +76,16 @@ export interface PredictResponse {
   treeCount: number;
   histogram: { range: string; count: number }[];
 }
+
+export interface BatchPredictRow extends PredictRequest {
+  targetMonthName: string;
+  prediction: number;
+  diffRp: number;
+  diffPct: number;
+  trend: "up" | "down" | "flat";
+}
+
+export interface BatchPredictResponse {
+  count: number;
+  results: BatchPredictRow[];
+}

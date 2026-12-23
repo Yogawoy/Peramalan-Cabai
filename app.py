@@ -568,6 +568,20 @@ elif active_page == "predict":
             "Kolom wajib pada file: "
             + ", ".join(f"`{col}` ({FEATURE_LABELS.get(col, col)})" for col in feature_cols)
         )
+        template_df = pd.DataFrame(
+            [
+                {"Rainfall_t1": 322.0, "Cayenne_t1": 57845, "RedChili_t1": 41250, "RainyDays_t1": 24, "Inflation_t1": 1.74, "Bulan_t": 1},
+                {"Rainfall_t1": 296.9, "Cayenne_t1": 52000, "RedChili_t1": 43022, "RainyDays_t1": 25, "Inflation_t1": 1.56, "Bulan_t": 2},
+                {"Rainfall_t1": 185.0, "Cayenne_t1": 64500, "RedChili_t1": 51000, "RainyDays_t1": 16, "Inflation_t1": 1.95, "Bulan_t": 3},
+                {"Rainfall_t1": 85.5, "Cayenne_t1": 41000, "RedChili_t1": 36500, "RainyDays_t1": 8, "Inflation_t1": 0.92, "Bulan_t": 7},
+            ]
+        )[feature_cols]
+        st.download_button(
+            "Download Contoh Template CSV",
+            template_df.to_csv(index=False).encode("utf-8"),
+            file_name="contoh_input_prediksi.csv",
+            mime="text/csv",
+        )
         up = st.file_uploader("Upload file `.xlsx` atau `.csv`", type=["xlsx", "csv"])
         if up is not None:
             df_batch = pd.read_excel(up) if up.name.endswith(".xlsx") else pd.read_csv(up)
@@ -578,7 +592,43 @@ elif active_page == "predict":
                 df_batch["Prediksi_Cabai_Merah (Rp)"] = np.round(
                     final_model.predict(df_batch[feature_cols]), 0
                 )
-                st.dataframe(df_batch, width="stretch")
+                row_labels = [
+                    f"Baris {i + 1} ({NAMA_BULAN.get(int(b), str(b))[:3]})"
+                    for i, b in enumerate(df_batch["Bulan_t"])
+                ]
+                fig_batch = go.Figure()
+                fig_batch.add_trace(
+                    go.Scatter(
+                        x=row_labels,
+                        y=df_batch["RedChili_t1"],
+                        mode="lines+markers",
+                        name="Cabai Merah (t-1)",
+                        line=dict(color="#475569", width=2.5),
+                        marker=dict(size=7),
+                    )
+                )
+                fig_batch.add_trace(
+                    go.Scatter(
+                        x=row_labels,
+                        y=df_batch["Prediksi_Cabai_Merah (Rp)"],
+                        mode="lines+markers",
+                        name="Prediksi (t)",
+                        line=dict(color="#BF303B", width=2.8, dash="dash"),
+                        marker=dict(size=8, symbol="diamond"),
+                    )
+                )
+                style_plotly_chart(fig_batch, is_currency=True, height=320)
+                st.plotly_chart(fig_batch, width="stretch")
+                st.dataframe(
+                    df_batch,
+                    width="stretch",
+                    hide_index=True,
+                    column_config={
+                        "Cayenne_t1": st.column_config.NumberColumn("Cabai Rawit (t-1)", format="Rp %d"),
+                        "RedChili_t1": st.column_config.NumberColumn("Cabai Merah (t-1)", format="Rp %d"),
+                        "Prediksi_Cabai_Merah (Rp)": st.column_config.NumberColumn("Prediksi Cabai Merah", format="Rp %d"),
+                    },
+                )
                 st.download_button(
                     "Download Hasil Prediksi (CSV)",
                     df_batch.to_csv(index=False).encode("utf-8"),

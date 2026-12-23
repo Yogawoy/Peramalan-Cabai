@@ -13,6 +13,7 @@ import {
   YAxis,
 } from "recharts";
 import { ArrowDownRight, ArrowUpRight, Minus, Sparkles } from "lucide-react";
+import { CsvBatchSection } from "./CsvBatchSection";
 import { MonthPickerPopover } from "./MonthPickerPopover";
 import { NAMA_BULAN, formatPct, formatRp, formatRpCompact } from "@/lib/format";
 import type { OverviewResponse, PredictRequest, PredictResponse } from "@/types/forecast";
@@ -519,6 +520,8 @@ export function PredictTab({ data, initialPrediction }: PredictTabProps) {
           </div>
         </div>
       )}
+
+      <CsvBatchSection />
     </div>
   );
 }

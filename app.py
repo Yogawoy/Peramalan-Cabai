@@ -564,27 +564,55 @@ elif active_page == "predict":
         st.plotly_chart(fig_hist, width="stretch")
 
     with st.expander("Prediksi Banyak Sekaligus (Upload CSV / Excel)"):
+        csv_col_map = {
+            "Rainfall_t1": "Rainfall (t-1)",
+            "Cayenne_t1": "Cayenne (t-1)",
+            "RedChili_t1": "RedChili (t-1)",
+            "RainyDays_t1": "RainyDays (t-1)",
+            "Inflation_t1": "Inflation (t-1)",
+            "Bulan_t": "Bulan (t)",
+        }
+        csv_aliases = {
+            "Rainfall (t-1)": "Rainfall_t1",
+            "Rainfall_t-1": "Rainfall_t1",
+            "Curah Hujan (t-1)": "Rainfall_t1",
+            "Cayenne (t-1)": "Cayenne_t1",
+            "Cayenne_t-1": "Cayenne_t1",
+            "Cabai Rawit (t-1)": "Cayenne_t1",
+            "RedChili (t-1)": "RedChili_t1",
+            "RedChili_t-1": "RedChili_t1",
+            "Cabai Merah (t-1)": "RedChili_t1",
+            "RainyDays (t-1)": "RainyDays_t1",
+            "RainyDays_t-1": "RainyDays_t1",
+            "Hari Hujan (t-1)": "RainyDays_t1",
+            "Inflation (t-1)": "Inflation_t1",
+            "Inflation_t-1": "Inflation_t1",
+            "Inflasi (t-1)": "Inflation_t1",
+            "Bulan (t)": "Bulan_t",
+            "Bulan Target (t)": "Bulan_t",
+        }
         st.caption(
             "Kolom wajib pada file: "
-            + ", ".join(f"`{col}` ({FEATURE_LABELS.get(col, col)})" for col in feature_cols)
+            + ", ".join(f"`{csv_col_map.get(col, col)}` ({FEATURE_LABELS.get(col, col)})" for col in feature_cols)
         )
         template_df = pd.DataFrame(
             [
-                {"Rainfall_t1": 322.0, "Cayenne_t1": 57845, "RedChili_t1": 41250, "RainyDays_t1": 24, "Inflation_t1": 1.74, "Bulan_t": 1},
-                {"Rainfall_t1": 237.6, "Cayenne_t1": 67284, "RedChili_t1": 45818, "RainyDays_t1": 16, "Inflation_t1": 0.77, "Bulan_t": 2},
-                {"Rainfall_t1": 162.3, "Cayenne_t1": 72229, "RedChili_t1": 46099, "RainyDays_t1": 13, "Inflation_t1": 1.00, "Bulan_t": 3},
+                {"Rainfall (t-1)": 322.0, "Cayenne (t-1)": 57845, "RedChili (t-1)": 41250, "RainyDays (t-1)": 24, "Inflation (t-1)": 1.74, "Bulan (t)": 1},
+                {"Rainfall (t-1)": 237.6, "Cayenne (t-1)": 67284, "RedChili (t-1)": 45818, "RainyDays (t-1)": 16, "Inflation (t-1)": 0.77, "Bulan (t)": 2},
+                {"Rainfall (t-1)": 162.3, "Cayenne (t-1)": 72229, "RedChili (t-1)": 46099, "RainyDays (t-1)": 13, "Inflation (t-1)": 1.00, "Bulan (t)": 3},
             ]
-        )[feature_cols]
+        )
         st.download_button(
             "Download Contoh Template CSV",
             template_df.to_csv(index=False).encode("utf-8"),
-            file_name="contoh_input_prediksi.csv",
+            file_name="prediksi_jan_mar.csv",
             mime="text/csv",
         )
         up = st.file_uploader("Upload file `.xlsx` atau `.csv`", type=["xlsx", "csv"])
         if up is not None:
             df_batch = pd.read_excel(up) if up.name.endswith(".xlsx") else pd.read_csv(up)
-            missing = [c for c in feature_cols if c not in df_batch.columns]
+            df_batch = df_batch.rename(columns={c: csv_aliases.get(str(c).strip(), str(c).strip()) for c in df_batch.columns})
+            missing = [csv_col_map.get(c, c) for c in feature_cols if c not in df_batch.columns]
             if missing:
                 st.error(f"Kolom berikut belum ada di file Anda: {missing}")
             else:
@@ -623,14 +651,19 @@ elif active_page == "predict":
                     width="stretch",
                     hide_index=True,
                     column_config={
+                        "Rainfall_t1": st.column_config.NumberColumn("Rainfall (t-1)", format="%.1f mm"),
                         "Cayenne_t1": st.column_config.NumberColumn("Cabai Rawit (t-1)", format="Rp %d"),
                         "RedChili_t1": st.column_config.NumberColumn("Cabai Merah (t-1)", format="Rp %d"),
-                        "Prediksi_Cabai_Merah (Rp)": st.column_config.NumberColumn("Prediksi Cabai Merah", format="Rp %d"),
+                        "RainyDays_t1": st.column_config.NumberColumn("Hari Hujan (t-1)", format="%d hari"),
+                        "Inflation_t1": st.column_config.NumberColumn("Inflasi (t-1)", format="%.2f%%"),
+                        "Bulan_t": st.column_config.NumberColumn("Bulan (t)", format="%d"),
+                        "Prediksi_Cabai_Merah (Rp)": st.column_config.NumberColumn("Prediksi Cabai Merah (t)", format="Rp %d"),
                     },
                 )
+                df_export = df_batch.rename(columns=csv_col_map)
                 st.download_button(
                     "Download Hasil Prediksi (CSV)",
-                    df_batch.to_csv(index=False).encode("utf-8"),
+                    df_export.to_csv(index=False).encode("utf-8"),
                     file_name="hasil_prediksi_cabai.csv",
                     mime="text/csv",
                 )

@@ -24,6 +24,41 @@ const REQUIRED_COLS: (keyof PredictRequest)[] = [
   "Bulan_t",
 ];
 
+const DISPLAY_COLS: string[] = [
+  "Rainfall (t-1)",
+  "Cayenne (t-1)",
+  "RedChili (t-1)",
+  "RainyDays (t-1)",
+  "Inflation (t-1)",
+  "Bulan (t)",
+];
+
+const HEADER_ALIASES: Record<string, keyof PredictRequest> = {
+  Rainfall_t1: "Rainfall_t1",
+  "Rainfall (t-1)": "Rainfall_t1",
+  "Rainfall_t-1": "Rainfall_t1",
+  "Curah Hujan (t-1)": "Rainfall_t1",
+  Cayenne_t1: "Cayenne_t1",
+  "Cayenne (t-1)": "Cayenne_t1",
+  "Cayenne_t-1": "Cayenne_t1",
+  "Cabai Rawit (t-1)": "Cayenne_t1",
+  RedChili_t1: "RedChili_t1",
+  "RedChili (t-1)": "RedChili_t1",
+  "RedChili_t-1": "RedChili_t1",
+  "Cabai Merah (t-1)": "RedChili_t1",
+  RainyDays_t1: "RainyDays_t1",
+  "RainyDays (t-1)": "RainyDays_t1",
+  "RainyDays_t-1": "RainyDays_t1",
+  "Hari Hujan (t-1)": "RainyDays_t1",
+  Inflation_t1: "Inflation_t1",
+  "Inflation (t-1)": "Inflation_t1",
+  "Inflation_t-1": "Inflation_t1",
+  "Inflasi (t-1)": "Inflation_t1",
+  Bulan_t: "Bulan_t",
+  "Bulan (t)": "Bulan_t",
+  "Bulan Target (t)": "Bulan_t",
+};
+
 const SAMPLE_ROWS: PredictRequest[] = [
   { Rainfall_t1: 322.0, Cayenne_t1: 57845, RedChili_t1: 41250, RainyDays_t1: 24, Inflation_t1: 1.74, Bulan_t: 1 },
   { Rainfall_t1: 237.6, Cayenne_t1: 67284, RedChili_t1: 45818, RainyDays_t1: 16, Inflation_t1: 0.77, Bulan_t: 2 },
@@ -42,13 +77,15 @@ function parseCsvRows(text: string): { rows: PredictRequest[]; error?: string } 
   }
 
   const delimiter = lines[0].includes(";") && !lines[0].includes(",") ? ";" : ",";
-  const headers = lines[0].split(delimiter).map((h) => h.trim().replace(/^"|"$/g, ""));
-  const missing = REQUIRED_COLS.filter((col) => !headers.includes(col));
+  const rawHeaders = lines[0].split(delimiter).map((h) => h.trim().replace(/^"|"$/g, ""));
+  const headers = rawHeaders.map((h) => HEADER_ALIASES[h] ?? h);
+  const missing = REQUIRED_COLS.filter((col, idx) => !headers.includes(col) && Boolean(DISPLAY_COLS[idx]));
 
   if (missing.length > 0) {
+    const missingDisplay = missing.map((col) => DISPLAY_COLS[REQUIRED_COLS.indexOf(col)] ?? col);
     return {
       rows: [],
-      error: `Kolom berikut belum ditemukan di CSV: ${missing.join(", ")}`,
+      error: `Kolom berikut belum ditemukan di CSV: ${missingDisplay.join(", ")}`,
     };
   }
 
@@ -92,8 +129,8 @@ export function CsvBatchSection() {
 
   const handleDownloadSample = () => {
     downloadCsv(
-      "contoh_input_prediksi.csv",
-      REQUIRED_COLS,
+      "prediksi_jan_mar.csv",
+      DISPLAY_COLS,
       SAMPLE_ROWS.map((r) => REQUIRED_COLS.map((c) => r[c]))
     );
   };
@@ -137,7 +174,7 @@ export function CsvBatchSection() {
     if (!results) return;
     downloadCsv(
       "hasil_prediksi_cabai.csv",
-      [...REQUIRED_COLS, "Bulan_Target_Nama", "Prediksi_Cabai_Merah (Rp)", "Selisih (Rp)", "Perubahan (%)"],
+      [...DISPLAY_COLS, "Bulan_Target_Nama", "Prediksi_Cabai_Merah (Rp)", "Selisih (Rp)", "Perubahan (%)"],
       results.map((r) => [
         r.Rainfall_t1,
         r.Cayenne_t1,
@@ -163,7 +200,7 @@ export function CsvBatchSection() {
           </h3>
           <p className="mt-0.5 text-xs text-[#64748B]">
             Unggah file <code className="font-mono text-[#0F172A]">.csv</code> dengan kolom:{" "}
-            <span className="font-mono text-[#334155]">{REQUIRED_COLS.join(", ")}</span>
+            <span className="font-mono text-[#334155]">{DISPLAY_COLS.join(", ")}</span>
           </p>
         </div>
 

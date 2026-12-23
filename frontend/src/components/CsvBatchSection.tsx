@@ -26,11 +26,8 @@ const REQUIRED_COLS: (keyof PredictRequest)[] = [
 
 const SAMPLE_ROWS: PredictRequest[] = [
   { Rainfall_t1: 322.0, Cayenne_t1: 57845, RedChili_t1: 41250, RainyDays_t1: 24, Inflation_t1: 1.74, Bulan_t: 1 },
-  { Rainfall_t1: 296.9, Cayenne_t1: 52000, RedChili_t1: 43022, RainyDays_t1: 25, Inflation_t1: 1.56, Bulan_t: 2 },
-  { Rainfall_t1: 185.0, Cayenne_t1: 64500, RedChili_t1: 51000, RainyDays_t1: 16, Inflation_t1: 1.95, Bulan_t: 3 },
-  { Rainfall_t1: 85.5, Cayenne_t1: 41000, RedChili_t1: 36500, RainyDays_t1: 8, Inflation_t1: 0.92, Bulan_t: 7 },
-  { Rainfall_t1: 42.0, Cayenne_t1: 35500, RedChili_t1: 31000, RainyDays_t1: 4, Inflation_t1: 0.65, Bulan_t: 8 },
-  { Rainfall_t1: 260.0, Cayenne_t1: 71000, RedChili_t1: 62500, RainyDays_t1: 21, Inflation_t1: 2.25, Bulan_t: 12 },
+  { Rainfall_t1: 237.6, Cayenne_t1: 67284, RedChili_t1: 45818, RainyDays_t1: 16, Inflation_t1: 0.77, Bulan_t: 2 },
+  { Rainfall_t1: 162.3, Cayenne_t1: 72229, RedChili_t1: 46099, RainyDays_t1: 13, Inflation_t1: 1.0, Bulan_t: 3 },
 ];
 
 function parseCsvRows(text: string): { rows: PredictRequest[]; error?: string } {
